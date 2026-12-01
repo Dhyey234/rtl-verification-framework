@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from siliconverify.designs import DESIGNS, pipeline_assertion
+from siliconverify.designs import DESIGNS, Design, pipeline_assertion
 from siliconverify.mutations import MUTATIONS
 from siliconverify.simulator import compile_design, decode
 from siliconverify.stimulus import generate, validate
@@ -75,6 +75,54 @@ class RTLTests(unittest.TestCase):
             self.assertEqual(replay["assertion"], failure["assertion"])
             self.assertIn("$enddefinitions", wave.read_text())
             self.assertIn("in_ready", wave.read_text())
+
+    def test_custom_harness_with_parameter_and_stimulus_hooks(self):
+        class DelayModel:
+            def __init__(self, *, WIDTH):
+                self.saved = 0
+
+            def step(self, vector):
+                previous = self.saved
+                self.saved = 0 if vector["rst"] else vector["payload"]
+                return {"sample": previous}, {"nonzero"} if previous else set()
+
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            source = directory / "custom.sv"
+            source.write_text("""
+module custom #(parameter integer WIDTH = 1)
+    (input logic clk, rst, input logic [WIDTH-1:0] payload,
+     output logic [WIDTH-1:0] sample);
+    always @(posedge clk)
+        sample <= rst ? '0 : payload;
+endmodule
+""")
+            design = Design(
+                "custom", {"rst": 1, "payload": 3}, {"sample": 3}, DelayModel,
+                ("nonzero",), ("balanced",), parameters={"WIDTH": 3}, sources=(source,),
+                directed_vector=lambda design, cycle: {"rst": 0, "payload": cycle % 8},
+                random_candidate=lambda design, rng, profile: {"rst": 0, "payload": rng.randrange(8)},
+            )
+            binary = compile_design(design, directory)
+            for strategy in ("directed", "random", "guided"):
+                vectors = generate(design, strategy, 7, 12)
+                result = verify(design, binary, vectors)
+                self.assertIsNone(result["failure"])
+                self.assertGreater(result["coverage"]["nonzero"], 0)
+
+    def test_mac_exact_wrap_counterexample(self):
+        design = DESIGNS["mac"]
+        mutation = next(m for m in MUTATIONS if m.id == "mac_exact_wrap_carry")
+        vectors = [dict(rst=1, enable=0, clear=0, a=0, b=0)] + [
+            dict(rst=0, clear=0, enable=int(bool(a)), a=a, b=b)
+            for a, b in ((15, 15), (3, 5), (4, 4), (0, 0))
+        ]
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertIsNone(verify(design, compile_design(design, directory), vectors)["failure"])
+            failure = verify(design, compile_design(design, directory, mutation), vectors)["failure"]
+            self.assertEqual(failure["cycle"], 4)
+            self.assertEqual(failure["mismatches"], ("overflow",))
 
     def test_exclusion_examples_still_pass(self):
         for mutation in (m for m in MUTATIONS if m.classification != "candidate"):
