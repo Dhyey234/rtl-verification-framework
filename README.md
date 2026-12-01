@@ -33,6 +33,12 @@ python3 -m siliconverify.cli pipeline --vectors build/mutant/minimized.json \
 
 The first invocation exits 1 on the expected verification failure. A clean verification exits 0. An infrastructure error terminates with a diagnostic. Use a separate output directory per run. The first run produces `report.json`, `vectors.json`, `minimized.json`, and VCD traces of the full and reduced cases. The second produces a passing baseline trace for the identical reduced vectors. View VCDs in GTKWave or open the checked-in waveform comparison.
 
+To regenerate the side-by-side SVG from those runs:
+
+```bash
+python3 scripts/waveform_svg.py build/baseline/wave.vcd build/mutant/minimized.vcd build/backpressure.svg
+```
+
 ![Paired pipeline waveform](evidence/waveforms/backpressure.svg)
 
 ## Project map

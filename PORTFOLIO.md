@@ -15,7 +15,7 @@ The matrix contains four baselines and fourteen mutations. Twelve mutations are 
 | 128 | Directed | 9/12 | 45/60 | 33/36 | 64 ns | 58.41 ms | 0.201 ms |
 | 128 | Random | 12/12 | 57/60 | 36/36 | 64 ns | 57.19 ms | 0.322 ms |
 | 128 | Guided | 12/12 | 56/60 | 36/36 | 64 ns | 57.43 ms | 4.798 ms |
-| 24 | Directed | 9/12 | 45/60 | 33/36 | 64 ns | 53.36 ms | 0.059 ms |
+| 24 | Directed | 9/12 | 45/60 | 33/36 | 64 ns | 53.35 ms | 0.059 ms |
 | 24 | Random | 11/12 | 48/60 | 35/36 | 49 ns | 55.25 ms | 0.088 ms |
 | 24 | Guided | 11/12 | 47/60 | 35/36 | 44 ns | 52.13 ms | 0.834 ms |
 
