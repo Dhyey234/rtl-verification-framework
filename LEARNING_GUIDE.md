@@ -1,4 +1,4 @@
-# SiliconVerify learning guide
+# RTL Verification and Mutation Testing Framework learning guide
 
 ## Start with the contract
 

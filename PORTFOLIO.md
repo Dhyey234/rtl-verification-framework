@@ -1,6 +1,6 @@
-# SiliconVerify portfolio evidence
+# RTL Verification and Mutation Testing Framework portfolio evidence
 
-SiliconVerify verifies four original synchronous SystemVerilog blocks using an Icarus harness and independent Python models. It exercises constrained input generation, differential checking, protocol assertions, functional coverage, mutation testing, replay, and automated failure reduction.
+RTL Verification and Mutation Testing Framework verifies four original synchronous SystemVerilog blocks using an Icarus harness and independent Python models. It exercises constrained input generation, differential checking, protocol assertions, functional coverage, mutation testing, replay, and automated failure reduction.
 
 ## Experiment
 

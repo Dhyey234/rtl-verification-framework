@@ -132,7 +132,7 @@ def main():
     write_json(args.out / "trials.json", {"schema_version": 1, **raw})
     write_json(args.out / "portfolio.json", {
         "schema_version": 1,
-        "project": "SiliconVerify",
+        "project": "RTL Verification and Mutation Testing Framework",
         "tools": tool_versions() | {"python": platform.python_version(), "platform": platform.platform()},
         "configuration": {"cycles": args.cycles, "seeds": args.seeds, "compile_workers": 2,
                           "sample_period_ns": 10, "sample_offset_ns": 4,

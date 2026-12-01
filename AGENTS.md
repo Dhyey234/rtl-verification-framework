@@ -1,4 +1,4 @@
-# SiliconVerify contributor instructions
+# RTL Verification and Mutation Testing Framework contributor instructions
 
 - Keep this project standalone. Use project-local RTL, verification code, and public tool documentation.
 - Run from Ubuntu WSL. Limit simulation compilation to two parallel workers and keep experiments reproducible.

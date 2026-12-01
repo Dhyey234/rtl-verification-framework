@@ -141,7 +141,7 @@
       "rationale": "The equal-width unsigned operands have a full-width unsigned product. Integer multiplication is commutative for all known binary inputs."
     }
   ],
-  "project": "SiliconVerify",
+  "project": "RTL Verification and Mutation Testing Framework",
   "schema_version": 1,
   "source_sha256": {
     "rtl/arbiter.sv": "1c71dd8d12499f1e904495830765ac4d59b294972d4d1caa3d5e75a39015b5c2",

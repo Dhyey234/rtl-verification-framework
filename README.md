@@ -1,18 +1,25 @@
-# SiliconVerify
+# RTL Verification and Mutation Testing Framework
 
-SiliconVerify is an independent, deterministic verification framework for synchronous SystemVerilog. It runs RTL in Icarus Verilog, compares sampled outputs against Python reference models, checks protocol assertions, and records functional coverage. The included campaign measures how well directed, constrained-random, and coverage-guided stimulus detect controlled RTL faults.
+RTL Verification and Mutation Testing Framework is an independent, deterministic verification framework for synchronous SystemVerilog. It runs RTL in Icarus Verilog, compares sampled outputs against Python reference models, checks protocol assertions, and records functional coverage. The included campaign measures how well directed, constrained-random, and coverage-guided stimulus detect controlled RTL faults.
+
+Each harness drives inputs, samples outputs before the active edge, and advances a Python reference model on the same sequence. Replay files preserve the stimulus, seed and first mismatch for debugging. The four DUTs use one clock. [Architecture and sampling](ARCHITECTURE.md)
+
+| Vector budget per run | Directed | Constrained-random | Coverage-guided |
+| --- | ---: | ---: | ---: |
+| 128 | 9/12 | 12/12 | 12/12 |
+| 24 | 9/12 | 11/12 | 11/12 |
+
+Each cell counts eligible catalog faults detected over five seeds. The campaign has 36 functional coverage bins. Random and guided aggregate detections tie at both budgets. [128-vector campaign](evidence/portfolio.json) · [24-vector campaign](evidence/short-budget/portfolio.json)
 
 ## Quick start
 
-From Ubuntu WSL with Python 3.10 or later:
+Use Linux or Ubuntu WSL with Python 3.10+ and Icarus Verilog. The archived campaign used Icarus 12.0.
 
 ```bash
 sudo apt-get update
 sudo apt-get install iverilog
 python3 -m unittest discover -s tests -v
 python3 -m siliconverify.cli fifo --strategy random --seed 7 --cycles 128 --wave
-./scripts/benchmark.sh --out build/campaign
-./scripts/benchmark.sh --cycles 24 --out build/short-budget
 ```
 
 No Python packages or API keys are required. The simulator is documented in the [Icarus Verilog usage guide](https://steveicarus.github.io/iverilog/usage/). If package installation requires admin rights you lack, an x86-64 Ubuntu package can be extracted within the checkout.
@@ -22,24 +29,38 @@ mkdir -p .tools
 (cd .tools && apt-get download iverilog && dpkg-deb -x ./iverilog_*.deb iverilog)
 ```
 
-## Debug a mutation
+## Replay the archived failure
+
+The replay reduces a stalled-pipeline mismatch to four vectors. The first readiness mismatch remains at 34 ns. Check both the expected failure exit and the four-vector result in a fresh directory.
 
 ```bash
-python3 -m siliconverify.cli pipeline --mutation pipe_overwrite_stalled \
-  --strategy directed --seed 7 --cycles 128 --minimize --wave --out build/mutant
-python3 -m siliconverify.cli pipeline --vectors build/mutant/minimized.json \
-  --wave --out build/baseline
+(
+  set -eu
+  mkdir -p build
+  work=$(mktemp -d build/replay.XXXXXX)
+  status=0
+  python3 -m siliconverify.cli pipeline --mutation pipe_overwrite_stalled \
+    --strategy directed --seed 7 --cycles 128 --minimize --wave --out "$work/mutant" || status=$?
+  test "$status" -eq 1
+  python3 -c 'import json, sys; assert len(json.load(open(sys.argv[1]))) == 4' \
+    "$work/mutant/minimized.json"
+  python3 -m siliconverify.cli pipeline --vectors "$work/mutant/minimized.json" \
+    --wave --out "$work/baseline"
+  python3 scripts/waveform_svg.py "$work/baseline/wave.vcd" "$work/mutant/minimized.vcd" \
+    "$work/backpressure.svg"
+)
 ```
 
-The first invocation exits 1 on the expected verification failure. A clean verification exits 0. An infrastructure error terminates with a diagnostic. Use a separate output directory per run. The first run produces `report.json`, `vectors.json`, `minimized.json`, and VCD traces of the full and reduced cases. The second produces a passing baseline trace for the identical reduced vectors. View VCDs in GTKWave or open the checked-in waveform comparison.
-
-To regenerate the side-by-side SVG from those runs:
-
-```bash
-python3 scripts/waveform_svg.py build/baseline/wave.vcd build/mutant/minimized.vcd build/backpressure.svg
-```
+The mutant run writes `report.json`, `vectors.json`, `minimized.json`, and VCD traces. The baseline run must pass on the same minimized vectors. Inspect either raw VCD in GTKWave or view the paired waveform below.
 
 ![Paired pipeline waveform](evidence/waveforms/backpressure.svg)
+
+## Full campaigns
+
+```bash
+./scripts/benchmark.sh --out build/campaign
+./scripts/benchmark.sh --cycles 24 --out build/short-budget
+```
 
 ## Project map
 
@@ -51,5 +72,6 @@ python3 scripts/waveform_svg.py build/baseline/wave.vcd build/mutant/minimized.v
 | [INTERVIEW_PREP.md](INTERVIEW_PREP.md) | Semiconductor verification interview practice |
 | [PORTFOLIO.md](PORTFOLIO.md) | Experiment design, results, and limitations |
 | [PROGRESS.md](PROGRESS.md) | Implementation and verification record |
+| [LICENSE](LICENSE), [notices](THIRD_PARTY_NOTICES.md), [release notes](CHANGELOG.md) | License and release scope |
 
 The primary [portfolio export](evidence/portfolio.json) and [raw trials](evidence/trials.json) capture source hashes, test conditions, timings, coverage, failure details, and replay checks. The [short-budget export](evidence/short-budget/portfolio.json) uses the same seeds and campaign procedure.
