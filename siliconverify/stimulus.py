@@ -5,25 +5,29 @@ from random import Random
 
 def constrained(design, values, pending):
     """Keep a source transaction stable against baseline backpressure."""
-    if design.module == "pipeline" and pending is not None and not values["rst"]:
-        return values | {"in_valid": 1, "in_data": pending}
+    if design.source_hold and pending is not None and not values["rst"]:
+        valid, data, _ = design.source_hold
+        return values | {valid: 1, data: pending}
     return values
 
 
 def pending_data(design, vector, expected):
-    if (design.module == "pipeline" and not vector["rst"] and
-            vector["in_valid"] and not expected["in_ready"]):
-        return vector["in_data"]
+    if design.source_hold and not vector["rst"]:
+        valid, data, ready = design.source_hold
+        if vector[valid] and not expected[ready]:
+            return vector[data]
     return None
 
 
 def validate(design, vectors):
-    if not vectors or vectors[0].get("rst") != 1:
+    if not isinstance(vectors, list) or not vectors or not isinstance(vectors[0], dict):
+        raise ValueError("stimulus must be a nonempty JSON array of input objects")
+    if vectors[0].get("rst") != 1:
         raise ValueError("stimulus must start with a reset cycle")
     model = design.model(**design.parameters)
     pending = None
     for cycle, vector in enumerate(vectors):
-        if vector.keys() != design.inputs.keys():
+        if not isinstance(vector, dict) or vector.keys() != design.inputs.keys():
             raise ValueError(f"cycle {cycle}: input names do not match harness")
         for port, width in design.inputs.items():
             if type(vector[port]) is not int or not 0 <= vector[port] < (1 << width):
@@ -35,6 +39,8 @@ def validate(design, vectors):
 
 
 def directed(design, cycle):
+    if design.directed_vector:
+        return design.directed_vector(design, cycle)
     # A fixed smoke suite with repeatable reset boundaries and distinct payloads.
     phase = (cycle - 1) % 20
     rst = int(phase == 19)
@@ -47,11 +53,16 @@ def directed(design, cycle):
     if design.module == "pipeline":
         return dict(rst=rst, in_valid=int(phase < 8 or phase >= 17),
                     out_ready=int(phase not in (2, 3, 4, 5)), in_data=phase + 1)
+    if design.module != "mac":
+        raise ValueError(f"{design.module}: no directed stimulus callback")
     return dict(rst=rst, enable=int(phase % 4 != 3), clear=int(phase in (5, 12)),
                 a=phase % 4, b=phase % 5)
 
 
 def random_vector(design, rng, profile):
+    if design.random_candidate:
+        return design.random_candidate(design, rng, profile)
+
     def bit(probability):
         return int(rng.random() < probability)
 
@@ -72,6 +83,8 @@ def random_vector(design, rng, profile):
         }.get(profile, (.65, .60))
         return dict(rst=rst, in_valid=bit(valid), out_ready=bit(ready),
                     in_data=rng.randrange(1 << design.inputs["in_data"]))
+    if design.module != "mac":
+        raise ValueError(f"{design.module}: no random stimulus callback")
     limit = 1 << design.inputs["a"]
     floor = limit // 2 if profile == "large" else 0
     return dict(rst=rst, enable=bit(.10 if profile == "idle" else .80),
@@ -93,7 +106,7 @@ def generate(design, strategy, seed, cycles):
         elif strategy == "directed":
             vector = constrained(design, directed(design, cycle), pending)
         else:
-            profiles = ("balanced",) if strategy == "random" else design.profiles
+            profiles = design.profiles if strategy == "guided" and design.profiles else ("balanced",)
             candidates = (constrained(design, random_vector(design, rng, profile), pending)
                           for profile in profiles)
 

@@ -20,6 +20,9 @@ class Design:
     parameters: dict[str, int] = field(default_factory=dict)
     sources: tuple[Path, ...] = ()
     assertion: Callable | None = None
+    source_hold: tuple[str, str, str] | None = None
+    directed_vector: Callable | None = None
+    random_candidate: Callable | None = None
 
     @property
     def rtl(self):
@@ -194,6 +197,7 @@ DESIGNS = {
          "output_stall", "reset_busy"),
         ("balanced", "stall", "stream", "drain", "reset"),
         dict(WIDTH=8), assertion=pipeline_assertion,
+        source_hold=("in_valid", "in_data", "in_ready"),
     ),
     "mac": Design(
         "mac", dict(rst=1, enable=1, clear=1, a=4, b=4), dict(result=8, overflow=1), Mac,

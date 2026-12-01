@@ -145,7 +145,7 @@ def main():
         "strategies": results,
     })
     for strategy, summary in results.items():
-        print(f"{strategy:8} {len(summary['mutants_detected'])}/{summary['candidate_mutants']} " 
+        print(f"{strategy:8} {len(summary['mutants_detected'])}/{summary['candidate_mutants']} "
               f"mutants, {summary['replay_matches']}/{summary['replay_trials']} replay matches")
 
 
