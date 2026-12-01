@@ -1,0 +1,321 @@
+{
+  "configuration": {
+    "compile_workers": 2,
+    "cycles": 128,
+    "sample_offset_ns": 4,
+    "sample_period_ns": 10,
+    "seeds": [
+      7,
+      19,
+      43,
+      101,
+      313
+    ],
+    "timings_exclude_replays": true
+  },
+  "mutation_catalog": [
+    {
+      "after": "full = count == DEPTH-1;",
+      "before": "full = count == DEPTH;",
+      "category": "off-by-one",
+      "classification": "candidate",
+      "design": "fifo",
+      "id": "fifo_full_early",
+      "rationale": ""
+    },
+    {
+      "after": "count < DEPTH",
+      "before": "count < DEPTH || take",
+      "category": "dropped transaction",
+      "classification": "candidate",
+      "design": "fifo",
+      "id": "fifo_drop_exchange",
+      "rationale": ""
+    },
+    {
+      "after": "tail <= DEPTH-1;",
+      "before": "tail <= 0;",
+      "category": "incorrect reset",
+      "classification": "candidate",
+      "design": "fifo",
+      "id": "fifo_tail_reset",
+      "rationale": ""
+    },
+    {
+      "after": "empty = count == 0 || count == DEPTH+1;",
+      "before": "empty = count == 0;",
+      "category": "unreachable predicate",
+      "classification": "unreachable",
+      "design": "fifo",
+      "id": "fifo_unreachable_empty",
+      "rationale": "Reset gives count 0. Take requires count > 0, and put without take requires count < DEPTH. A simultaneous put and take preserves count. Inductively count remains in [0, DEPTH] after reset."
+    },
+    {
+      "after": "offset",
+      "before": "(int'(cursor)+offset) % 4",
+      "category": "arbitration",
+      "classification": "candidate",
+      "design": "arbiter",
+      "id": "arb_fixed_priority",
+      "rationale": ""
+    },
+    {
+      "after": "4'b0100: cursor <= 2;",
+      "before": "4'b0100: cursor <= 3;",
+      "category": "arbitration",
+      "classification": "candidate",
+      "design": "arbiter",
+      "id": "arb_bad_advance",
+      "rationale": ""
+    },
+    {
+      "after": "if (rst)\n            cursor <= 2;",
+      "before": "if (rst)\n            cursor <= 0;",
+      "category": "incorrect reset",
+      "classification": "candidate",
+      "design": "arbiter",
+      "id": "arb_reset_offset",
+      "rationale": ""
+    },
+    {
+      "after": "1'b1",
+      "before": "!last_valid || out_ready",
+      "category": "backpressure",
+      "classification": "candidate",
+      "design": "pipeline",
+      "id": "pipe_overwrite_stalled",
+      "rationale": ""
+    },
+    {
+      "after": "first_valid <= in_valid && !(out_valid && out_ready);",
+      "before": "first_valid <= in_valid;",
+      "category": "dropped transaction",
+      "classification": "candidate",
+      "design": "pipeline",
+      "id": "pipe_drop_exchange",
+      "rationale": ""
+    },
+    {
+      "after": "last_valid <= 1;",
+      "before": "last_valid <= 0;",
+      "category": "incorrect reset",
+      "classification": "candidate",
+      "design": "pipeline",
+      "id": "pipe_stale_reset",
+      "rationale": ""
+    },
+    {
+      "after": "overflow <= 0;",
+      "before": "overflow <= |total[SUM_WIDTH-1:ACC_WIDTH];",
+      "category": "overflow",
+      "classification": "candidate",
+      "design": "mac",
+      "id": "mac_ignore_carry",
+      "rationale": ""
+    },
+    {
+      "after": "if (rst || (clear && !enable))",
+      "before": "if (rst || clear)",
+      "category": "incorrect clear",
+      "classification": "candidate",
+      "design": "mac",
+      "id": "mac_clear_loses_priority",
+      "rationale": ""
+    },
+    {
+      "after": "overflow <= total > (SUM_WIDTH'(1) << ACC_WIDTH);",
+      "before": "overflow <= |total[SUM_WIDTH-1:ACC_WIDTH];",
+      "category": "overflow boundary",
+      "classification": "candidate",
+      "design": "mac",
+      "id": "mac_exact_wrap_carry",
+      "rationale": ""
+    },
+    {
+      "after": "product = b * a;",
+      "before": "product = a * b;",
+      "category": "equivalent expression",
+      "classification": "equivalent",
+      "design": "mac",
+      "id": "mac_swap_operands",
+      "rationale": "The equal-width unsigned operands have a full-width unsigned product. Integer multiplication is commutative for all known binary inputs."
+    }
+  ],
+  "project": "SiliconVerify",
+  "schema_version": 1,
+  "source_sha256": {
+    "rtl/arbiter.sv": "1c71dd8d12499f1e904495830765ac4d59b294972d4d1caa3d5e75a39015b5c2",
+    "rtl/fifo.sv": "93ba84cf775268f1fa92b0e10e33b5fefb8e09218f9d6c1f84dbe01a2543022b",
+    "rtl/mac.sv": "749112b6e68e66d9fe3a409895453de6cab5ce42c93d97762d18ec7d73fe81c5",
+    "rtl/pipeline.sv": "4bc7da63f05c9e294284c812dd2cd2e05cda13d0496fa61b20fdadb753ac2fb4",
+    "siliconverify/__init__.py": "beb5cf8eef4e45b4e9cc79482d5d859185e1bf4009b60211124f163126ff91fe",
+    "siliconverify/benchmark.py": "c47e4ea0d546e4befcb633815cecd841edf8d7ecd2c8b086e7df892b9e796869",
+    "siliconverify/cli.py": "97a5207724b4ec60b7c4764aca6864853bbe4aaf26c3a7597059e4b3737afd43",
+    "siliconverify/designs.py": "bfe8dcf424a84aa5c9be6c00447cea270bde6a86fd2e9d9e71fd3f097ff066ac",
+    "siliconverify/mutations.py": "3f1dc1cd51b430e3956a8c046ab89f31e5fa228d3402cd0f358e44bfe0c8952d",
+    "siliconverify/simulator.py": "372343d49dff75256c42ddacf6f562894349cce89bbf9df29c51504434b7bdaf",
+    "siliconverify/stimulus.py": "7c2bcaad05797128d36f6c209889857a9ad424c79543cb85eb93a62c390a56d6",
+    "siliconverify/verify.py": "cc5b4e788ac2056ddf4f5ec11ce6f35a0fcc663dd56a17b012cfa45327c93dd8"
+  },
+  "strategies": {
+    "directed": {
+      "candidate_mutants": 12,
+      "candidate_trial_count": 60,
+      "candidate_trials_detected": 45,
+      "coverage": {
+        "arbiter": {
+          "hit": 10,
+          "missed_bins": [
+            "requests_3"
+          ],
+          "total": 11
+        },
+        "fifo": {
+          "hit": 10,
+          "missed_bins": [],
+          "total": 10
+        },
+        "mac": {
+          "hit": 6,
+          "missed_bins": [
+            "exact_wrap",
+            "overflow"
+          ],
+          "total": 8
+        },
+        "pipeline": {
+          "hit": 7,
+          "missed_bins": [],
+          "total": 7
+        }
+      },
+      "median_first_failure_simulation_ns": 64,
+      "median_generation_seconds": 0.00020124999991821824,
+      "median_verification_seconds": 0.05840605000003052,
+      "min_first_failure_simulation_ns": 14,
+      "mutants_detected": [
+        "fifo_full_early",
+        "fifo_drop_exchange",
+        "fifo_tail_reset",
+        "arb_fixed_priority",
+        "arb_bad_advance",
+        "pipe_overwrite_stalled",
+        "pipe_drop_exchange",
+        "pipe_stale_reset",
+        "mac_clear_loses_priority"
+      ],
+      "mutants_undetected": [
+        "arb_reset_offset",
+        "mac_exact_wrap_carry",
+        "mac_ignore_carry"
+      ],
+      "mutation_detection_rate": 0.75,
+      "replay_matches": 90,
+      "replay_trials": 90
+    },
+    "guided": {
+      "candidate_mutants": 12,
+      "candidate_trial_count": 60,
+      "candidate_trials_detected": 56,
+      "coverage": {
+        "arbiter": {
+          "hit": 11,
+          "missed_bins": [],
+          "total": 11
+        },
+        "fifo": {
+          "hit": 10,
+          "missed_bins": [],
+          "total": 10
+        },
+        "mac": {
+          "hit": 8,
+          "missed_bins": [],
+          "total": 8
+        },
+        "pipeline": {
+          "hit": 7,
+          "missed_bins": [],
+          "total": 7
+        }
+      },
+      "median_first_failure_simulation_ns": 64.0,
+      "median_generation_seconds": 0.004798050000033527,
+      "median_verification_seconds": 0.05742535050006836,
+      "min_first_failure_simulation_ns": 14,
+      "mutants_detected": [
+        "fifo_full_early",
+        "fifo_drop_exchange",
+        "fifo_tail_reset",
+        "arb_fixed_priority",
+        "arb_bad_advance",
+        "arb_reset_offset",
+        "pipe_overwrite_stalled",
+        "pipe_drop_exchange",
+        "pipe_stale_reset",
+        "mac_ignore_carry",
+        "mac_clear_loses_priority",
+        "mac_exact_wrap_carry"
+      ],
+      "mutants_undetected": [],
+      "mutation_detection_rate": 1.0,
+      "replay_matches": 90,
+      "replay_trials": 90
+    },
+    "random": {
+      "candidate_mutants": 12,
+      "candidate_trial_count": 60,
+      "candidate_trials_detected": 57,
+      "coverage": {
+        "arbiter": {
+          "hit": 11,
+          "missed_bins": [],
+          "total": 11
+        },
+        "fifo": {
+          "hit": 10,
+          "missed_bins": [],
+          "total": 10
+        },
+        "mac": {
+          "hit": 8,
+          "missed_bins": [],
+          "total": 8
+        },
+        "pipeline": {
+          "hit": 7,
+          "missed_bins": [],
+          "total": 7
+        }
+      },
+      "median_first_failure_simulation_ns": 64,
+      "median_generation_seconds": 0.0003221999999709624,
+      "median_verification_seconds": 0.05718895050000583,
+      "min_first_failure_simulation_ns": 14,
+      "mutants_detected": [
+        "fifo_full_early",
+        "fifo_drop_exchange",
+        "fifo_tail_reset",
+        "arb_fixed_priority",
+        "arb_bad_advance",
+        "arb_reset_offset",
+        "pipe_overwrite_stalled",
+        "pipe_drop_exchange",
+        "pipe_stale_reset",
+        "mac_ignore_carry",
+        "mac_clear_loses_priority",
+        "mac_exact_wrap_carry"
+      ],
+      "mutants_undetected": [],
+      "mutation_detection_rate": 1.0,
+      "replay_matches": 90,
+      "replay_trials": 90
+    }
+  },
+  "tools": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "vvp": "Icarus Verilog runtime version 12.0 (stable) ()"
+  }
+}

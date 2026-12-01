@@ -1,0 +1,82 @@
+{
+  "design": "pipeline",
+  "minimized": {
+    "coverage": {
+      "exchange": 0,
+      "input_stall": 0,
+      "occupancy_0": 1,
+      "occupancy_1": 1,
+      "occupancy_2": 1,
+      "output_stall": 1,
+      "reset_busy": 0
+    },
+    "cycles": 4,
+    "failure": {
+      "actual": {
+        "in_ready": 1,
+        "out_data": 0,
+        "out_valid": 1
+      },
+      "assertion": null,
+      "cycle": 3,
+      "expected": {
+        "in_ready": 0,
+        "out_data": 0,
+        "out_valid": 1
+      },
+      "inputs": {
+        "in_data": 0,
+        "in_valid": 0,
+        "out_ready": 0,
+        "rst": 0
+      },
+      "mismatches": [
+        "in_ready"
+      ],
+      "simulation_ns": 34
+    },
+    "simulated_candidates": 20,
+    "verification_seconds": 0.03834710000000996
+  },
+  "mutation": "pipe_overwrite_stalled",
+  "result": {
+    "coverage": {
+      "exchange": 13,
+      "input_stall": 28,
+      "occupancy_0": 55,
+      "occupancy_1": 19,
+      "occupancy_2": 53,
+      "output_stall": 28,
+      "reset_busy": 6
+    },
+    "cycles": 128,
+    "failure": {
+      "actual": {
+        "in_ready": 1,
+        "out_data": 1,
+        "out_valid": 1
+      },
+      "assertion": null,
+      "cycle": 3,
+      "expected": {
+        "in_ready": 0,
+        "out_data": 1,
+        "out_valid": 1
+      },
+      "inputs": {
+        "in_data": 3,
+        "in_valid": 1,
+        "out_ready": 0,
+        "rst": 0
+      },
+      "mismatches": [
+        "in_ready"
+      ],
+      "simulation_ns": 34
+    },
+    "verification_seconds": 0.05687990000001264
+  },
+  "schema_version": 1,
+  "seed": 7,
+  "stimulus": "directed"
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="985" height="366" viewBox="0 0 985 366" role="img" aria-labelledby="title">
+<title id="title">Pipeline backpressure waveform from Icarus VCD</title>
+<rect width="100%" height="100%" rx="12" fill="#f8fafc"/>
+<g font-family="monospace" fill="#172554" font-size="14">
+<text x="22" y="34" font-size="20" font-weight="bold">Pipeline backpressure failure</text>
+<text x="22" y="58">Baseline and mutant receive identical minimized input vectors</text>
+<path d="M190 88 V333" stroke="#cbd5e1"/>
+<text x="190" y="84" text-anchor="middle">0</text>
+<path d="M285 88 V333" stroke="#cbd5e1"/>
+<text x="285" y="84" text-anchor="middle">5</text>
+<path d="M380 88 V333" stroke="#cbd5e1"/>
+<text x="380" y="84" text-anchor="middle">10</text>
+<path d="M475 88 V333" stroke="#cbd5e1"/>
+<text x="475" y="84" text-anchor="middle">15</text>
+<path d="M570 88 V333" stroke="#cbd5e1"/>
+<text x="570" y="84" text-anchor="middle">20</text>
+<path d="M665 88 V333" stroke="#cbd5e1"/>
+<text x="665" y="84" text-anchor="middle">25</text>
+<path d="M760 88 V333" stroke="#cbd5e1"/>
+<text x="760" y="84" text-anchor="middle">30</text>
+<path d="M855 88 V333" stroke="#cbd5e1"/>
+<text x="855" y="84" text-anchor="middle">35</text>
+<path d="M950 88 V333" stroke="#cbd5e1"/>
+<text x="950" y="84" text-anchor="middle">40</text>
+<text x="958" y="84">ns</text>
+<text x="22" y="115">clk</text>
+<path d="M190 119 H285 V103 H380 V119 H475 V103 H570 V119 H665 V103 H760 V119 H855 V103 H950 V119 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="148">rst</text>
+<path d="M190 136 H380 V152 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="181">in_valid</text>
+<path d="M190 185 H380 V169 H760 V185 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="214">out_ready</text>
+<path d="M190 218 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="247">out_valid</text>
+<path d="M190 243 H285 V251 H665 V235 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="280">in_ready</text>
+<path d="M190 276 H285 V268 H665 V284 H950" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="22" y="313">in_ready mutant</text>
+<path d="M190 301 H950" fill="none" stroke="#b91c1c" stroke-width="2"/>
+<path d="M836 88 V333" stroke="#b91c1c" stroke-dasharray="5 4"/>
+<text x="828" y="352" text-anchor="end" fill="#b91c1c">First mismatch at 34 ns</text>
+</g></svg>
